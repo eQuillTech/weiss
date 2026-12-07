@@ -12,7 +12,7 @@
 #include "atr2.hpp"
 #include "ags2.hpp"
 
-const ags2 ags2::unit=ags2(bas2(),pnt2::origin);
+const ags2 ags2::unit(bas2(vtr2(1.,0.),vtr2(0.,1.)),pnt2(0.,0.));
 
 ags2::ags2():_b(bas2::unit),_p(pnt2::origin){}
 ags2::ags2(const bas2 &b,const pnt2 &p):_b(b),_p(p){}

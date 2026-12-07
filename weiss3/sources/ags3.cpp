@@ -12,7 +12,7 @@
 #include "atr3.hpp"
 #include "ags3.hpp"
 
-const ags3 ags3::unit=ags3(bas3(),pnt3());
+const ags3 ags3::unit(bas3(vtr3(1.,0.,0.),vtr3(0.,1.,0.),vtr3(0.,0.,1.)),pnt3(0.,0.,0.));
 
 ags3::ags3():_b(bas3::unit),_p(pnt3::origin){}
 ags3::ags3(const bas3 &b,const pnt3 &p):_b(b),_p(p){}
