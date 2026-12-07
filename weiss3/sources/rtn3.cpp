@@ -9,9 +9,7 @@
 #include "rtn3.hpp"
 #include "dir3.hpp"
 
-//Built from constant data only: statics in other files (vtr3::X, trf3::ident, ...) may not be
-//initialized yet when this is.
-namespace { const double kIdent[3][3]={{1.,0.,0.},{0.,1.,0.},{0.,0.,1.}}; }
+static constexpr double kIdent[3][3]={{1.,0.,0.},{0.,1.,0.},{0.,0.,1.}};
 const rtn3 rtn3::ident{trf3(kIdent)};
 
 rtn3::rtn3(const trf3 &T):trf3(T){}

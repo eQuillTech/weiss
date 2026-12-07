@@ -7,7 +7,7 @@
 #include "bas2.hpp"
 #include "atr2.hpp"
 
-namespace { const double kIdent[2][2]={{1.,0.},{0.,1.}}; }
+static constexpr double kIdent[2][2]={{1.,0.},{0.,1.}};
 const atr2 atr2::ident(trf2(kIdent),vtr2(0.,0.));
 
 atr2::operator arr::dbl2() const
