@@ -1,90 +1,78 @@
-cmake_minimum_required(VERSION 3.10) # required
-project(weiss)  # project name
+cmake_minimum_required(VERSION 3.16)
+project(weiss LANGUAGES CXX)
+
+# TRUE when weiss is built on its own, FALSE when added by a parent project.
+if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+    set(weiss_is_top_level TRUE)
+else()
+    set(weiss_is_top_level FALSE)
+endif()
 
 # Enable Xcode dependency analysis for script phases
 if(CMAKE_GENERATOR STREQUAL "Xcode")
     set(CMAKE_XCODE_ATTRIBUTE_ENABLE_SCRIPT_PHASE_DEPENDENCY_ANALYSIS YES)
 endif()
 
-if(${CMAKE_PROJECT_NAME} STREQUAL ${PROJECT_NAME})
-    set(modules_dir "")
-else()
-    set(modules_dir "${CMAKE_SOURCE_DIR}/")
-endif()
-
 # Enable folder organization in IDEs
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
-# weiss2
-file(GLOB_RECURSE cpp_headers2 CONFIGURE_DEPENDS ${PROJECT_NAME}2/headers/*.hpp)
-file(GLOB_RECURSE cpp_sources2 CONFIGURE_DEPENDS ${PROJECT_NAME}2/sources/*.cpp)
-set(cpp_files2 ${PROJECT_NAME}2/${PROJECT_NAME}2.hpp ${cpp_headers2} ${cpp_sources2})
-add_library(${PROJECT_NAME}2 STATIC ${cpp_files2})
-target_link_libraries(${PROJECT_NAME}2 PUBLIC tlbx arr)
-target_include_directories(${PROJECT_NAME}2
-    PUBLIC
-        ${PROJECT_SOURCE_DIR}/${PROJECT_NAME}2 ${PROJECT_SOURCE_DIR}/${PROJECT_NAME}2/headers
-        ${modules_dir}tlbx ${modules_dir}tlbx/headers
-        ${modules_dir}arr ${modules_dir}arr/headers)
-target_compile_features(${PROJECT_NAME}2 PRIVATE cxx_std_17)
-set_target_properties(${PROJECT_NAME}2 PROPERTIES
-    LINKER_LANGUAGE CXX
-    FOLDER ${PROJECT_NAME})
-source_group("headers" FILES ${cpp_headers2})
-source_group("sources" FILES ${cpp_sources2})
-source_group("" FILES ${PROJECT_NAME}2/${PROJECT_NAME}2.hpp)
+# Submodules. A parent project may already provide these targets; tlbx comes first because arr uses it.
+if(weiss_is_top_level)
+    # Don't build arr's own tests along with weiss (override with -Darr_BUILD_TESTING=ON).
+    set(arr_BUILD_TESTING OFF CACHE BOOL "Build the arr testing tree")
+endif()
 
-# weiss3
-file(GLOB_RECURSE cpp_headers3 CONFIGURE_DEPENDS ${PROJECT_NAME}3/headers/*.hpp)
-file(GLOB_RECURSE cpp_sources3 CONFIGURE_DEPENDS ${PROJECT_NAME}3/sources/*.cpp)
-set(cpp_files3 ${PROJECT_NAME}3/${PROJECT_NAME}3.hpp ${cpp_headers3} ${cpp_sources3})
-add_library(${PROJECT_NAME}3 STATIC ${cpp_files3})
-target_link_libraries(${PROJECT_NAME}3 PUBLIC tlbx arr)
-target_include_directories(${PROJECT_NAME}3
-    PUBLIC
-        ${PROJECT_SOURCE_DIR}/${PROJECT_NAME}3 ${PROJECT_SOURCE_DIR}/${PROJECT_NAME}3/headers
-        ${modules_dir}tlbx ${modules_dir}tlbx/headers
-        ${modules_dir}arr ${modules_dir}arr/headers)
-target_compile_features(${PROJECT_NAME}3 PRIVATE cxx_std_17)
-set_target_properties(${PROJECT_NAME}3 PROPERTIES
-    LINKER_LANGUAGE CXX
-    FOLDER ${PROJECT_NAME})
-source_group("headers" FILES ${cpp_headers3})
-source_group("sources" FILES ${cpp_sources3})
-source_group("" FILES ${PROJECT_NAME}3/${PROJECT_NAME}3.hpp)
-
-# weiss (header-only library that links to weiss2 and weiss3)
-add_library(${PROJECT_NAME} INTERFACE ${PROJECT_NAME}.hpp)
-target_link_libraries(${PROJECT_NAME}
-    INTERFACE ${PROJECT_NAME}2 ${PROJECT_NAME}3)
-target_include_directories(${PROJECT_NAME}
-    INTERFACE
-        ${PROJECT_SOURCE_DIR}
-        ${PROJECT_SOURCE_DIR}/${PROJECT_NAME}2 ${PROJECT_SOURCE_DIR}/${PROJECT_NAME}2/headers
-        ${PROJECT_SOURCE_DIR}/${PROJECT_NAME}3 ${PROJECT_SOURCE_DIR}/${PROJECT_NAME}3/headers)
-source_group("" FILES ${PROJECT_NAME}.hpp)
-
-# submodules
-foreach(subdir tlbx arr)
-    if(${CMAKE_PROJECT_NAME} STREQUAL ${PROJECT_NAME} OR NOT TARGET ${subdir})
-        add_subdirectory(${subdir})
+foreach(dep tlbx arr)
+    if(NOT TARGET ${dep})
+        if(NOT EXISTS "${PROJECT_SOURCE_DIR}/${dep}/CMakeLists.txt")
+            message(FATAL_ERROR "Submodule '${dep}' is missing. Run: git submodule update --init")
+        endif()
+        add_subdirectory(${dep})
     endif()
 endforeach()
 
+# weiss2 (2-D) and weiss3 (3-D). Include directories of tlbx and arr come from their targets.
+function(weiss_add_dimension dim)
+    set(target ${PROJECT_NAME}${dim})
+    file(GLOB_RECURSE headers CONFIGURE_DEPENDS ${target}/headers/*.hpp)
+    file(GLOB_RECURSE sources CONFIGURE_DEPENDS ${target}/sources/*.cpp)
+
+    add_library(${target} STATIC ${target}/${target}.hpp ${headers} ${sources})
+    target_link_libraries(${target} PUBLIC tlbx arr)
+    target_include_directories(${target} PUBLIC
+        ${PROJECT_SOURCE_DIR}/${target}
+        ${PROJECT_SOURCE_DIR}/${target}/headers)
+    target_compile_features(${target} PUBLIC cxx_std_17)
+    set_target_properties(${target} PROPERTIES FOLDER ${PROJECT_NAME})
+
+    source_group("headers" FILES ${headers})
+    source_group("sources" FILES ${sources})
+    source_group("" FILES ${target}/${target}.hpp)
+endfunction()
+
+weiss_add_dimension(2)
+weiss_add_dimension(3)
+
+# weiss: header-only umbrella for weiss2 and weiss3
+add_library(${PROJECT_NAME} INTERFACE)
+target_sources(${PROJECT_NAME} INTERFACE ${PROJECT_SOURCE_DIR}/${PROJECT_NAME}.hpp)
+target_link_libraries(${PROJECT_NAME} INTERFACE ${PROJECT_NAME}2 ${PROJECT_NAME}3)
+target_include_directories(${PROJECT_NAME} INTERFACE ${PROJECT_SOURCE_DIR})
+
+# Tests
 option(${PROJECT_NAME}_BUILD_TESTING "Build the testing tree" ON)
 
-if (${PROJECT_NAME}_BUILD_TESTING)
-    # Only add googletest if tlbx is the main project
-    if(${CMAKE_PROJECT_NAME} STREQUAL ${PROJECT_NAME})
-        enable_testing()
-        set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
-        set(CMAKE_SUPPRESS_REGENERATION ON CACHE BOOL "" FORCE)
-        add_subdirectory(googletest)
-
-         # Organize gtest_main inside gtest folder
-        if(TARGET gtest_main)
-            set_target_properties(gtest_main PROPERTIES FOLDER "gtest")
+if(${PROJECT_NAME}_BUILD_TESTING)
+    enable_testing()
+    # A parent project provides googletest, possibly after adding weiss, so only add it when top level.
+    if(weiss_is_top_level)
+        if(NOT EXISTS "${PROJECT_SOURCE_DIR}/googletest/CMakeLists.txt")
+            message(FATAL_ERROR "Submodule 'googletest' is missing. Run: git submodule update --init")
         endif()
+        set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
+        set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+        add_subdirectory(googletest)
+        set_target_properties(gtest gtest_main PROPERTIES FOLDER "gtest")
     endif()
     add_subdirectory(test)
 endif()
