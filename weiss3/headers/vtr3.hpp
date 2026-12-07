@@ -16,14 +16,14 @@ class dir3;
 class vtr3:public crd3
 {
 private:
-	explicit vtr3(const crd3 &C);
+	constexpr explicit vtr3(const crd3 &C):crd3(C){}
 	
 public:
-	vtr3();
-	vtr3(double x,double y,double z);
-	vtr3(const double x[3]);
+	constexpr vtr3():crd3(){}
+	constexpr vtr3(double x,double y,double z):crd3(x,y,z){}
+	constexpr vtr3(const double x[3]):crd3(x){}
 	vtr3(const arr::dbl1 &A);
-	vtr3(const vtr3 &V);
+	constexpr vtr3(const vtr3 &V):crd3(V){}
 	vtr3(const dir3 &dir);
 	vtr3 operator+() const;
 	vtr3 operator-() const;
@@ -70,6 +70,12 @@ public:
 	operator simd::float4();
 };
  
+//Compile-time constants: set before any static initialization, so safe to use in other statics.
+inline constexpr vtr3 vtr3::zero{0.,0.,0.};
+inline constexpr vtr3 vtr3::X{1.,0.,0.};
+inline constexpr vtr3 vtr3::Y{0.,1.,0.};
+inline constexpr vtr3 vtr3::Z{0.,0.,1.};
+
 inline double dot(const vtr3 &V1,const vtr3 &V2){return V1.dot(V2);}
 inline vtr3 cross(const vtr3 &V1,const vtr3 &V2){return V1.cross(V2);}
 inline double len(const vtr3 &V){return V.len();}

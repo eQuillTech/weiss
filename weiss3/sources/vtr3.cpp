@@ -12,16 +12,7 @@
 #include "trf3.hpp"
 #include "rtn3.hpp"
 
-const vtr3 vtr3::zero(0.,0.,0.);
-const vtr3 vtr3::X(1.,0.,0.);
-const vtr3 vtr3::Y(0.,1.,0.);
-const vtr3 vtr3::Z(0.,0.,1.);
-
-vtr3::vtr3():crd3(){}
-vtr3::vtr3(double x,double y,double z):crd3(x,y,z){}
-vtr3::vtr3(const double x[3]):crd3(x){}
 vtr3::vtr3(const arr::dbl1 &A):crd3(A){}
-vtr3::vtr3(const vtr3 &V):crd3(V){}
 vtr3::vtr3(const dir3 &dir)
 {
 	*this=rtn3(dir)*dir._Vz;

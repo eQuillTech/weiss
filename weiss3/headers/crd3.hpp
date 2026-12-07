@@ -45,8 +45,8 @@ protected:
 	double const& z() const;
 
 public:
-	crd3(double x=0.,double y=0.,double z=0.);
-	crd3(const double x[3]);
+	constexpr crd3(double x=0.,double y=0.,double z=0.):_x(x),_y(y),_z(z){}
+	constexpr crd3(const double x[3]):_x(x[0]),_y(x[1]),_z(x[2]){}
 	crd3(const arr::dbl1 &A);
 	std::size_t hash() const;
 

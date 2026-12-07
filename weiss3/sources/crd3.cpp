@@ -7,9 +7,6 @@
 
 #include "crd3.hpp"
 
-crd3::crd3(double x,double y,double z):_x(x),_y(y),_z(z){}
-crd3::crd3(const double x[3]):_x(x[0]),_y(x[1]),_z(x[2]){}
-
 crd3::crd3(const arr::dbl1 &A)
 {
 	for(std::size_t i=0;i<3;++i)
