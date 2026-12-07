@@ -6,10 +6,7 @@
 #include "vtr3.hpp"
 #include "pnt3.hpp"
 
-const pnt3 pnt3::origin(0.,0.,0.);
 
-pnt3::pnt3():crd3(){}
-pnt3::pnt3(double x,double y,double z):crd3(x,y,z){}
 pnt3::pnt3(const arr::dbl1 &A):crd3(A){}
 
 pnt3 pnt3::operator+=(const vtr3 &V)

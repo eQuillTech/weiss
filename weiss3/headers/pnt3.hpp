@@ -19,8 +19,8 @@ private:
 
 public:
 	explicit pnt3(const crd3 &C);
-	pnt3();
-	pnt3(double x,double y,double z);
+	constexpr pnt3():crd3(){}
+	constexpr pnt3(double x,double y,double z):crd3(x,y,z){}
 	pnt3(const arr::dbl1 &A);
 
 	pnt3 operator+(const vtr3 &V) const;
@@ -55,6 +55,8 @@ public:
 	
 	friend std::ostream& operator<<(std::ostream &os,const pnt3 &P);
 };
+
+inline constexpr pnt3 pnt3::origin{0.,0.,0.};
 
 //
 inline double dist(const pnt3 &p){return p.dist();}
