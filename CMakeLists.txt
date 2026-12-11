@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.19) # INTERFACE libraries with PRIVATE sources
 project(weiss LANGUAGES CXX)
 
 # TRUE when weiss is built on its own, FALSE when added by a parent project.
@@ -55,7 +55,8 @@ weiss_add_dimension(3)
 
 # weiss: header-only umbrella for weiss2 and weiss3
 add_library(${PROJECT_NAME} INTERFACE)
-target_sources(${PROJECT_NAME} INTERFACE ${PROJECT_SOURCE_DIR}/${PROJECT_NAME}.hpp)
+# PRIVATE (not INTERFACE): list the header with this target for IDEs without adding it to every target that links weiss.
+target_sources(${PROJECT_NAME} PRIVATE ${PROJECT_SOURCE_DIR}/${PROJECT_NAME}.hpp)
 target_link_libraries(${PROJECT_NAME} INTERFACE ${PROJECT_NAME}2 ${PROJECT_NAME}3)
 target_include_directories(${PROJECT_NAME} INTERFACE ${PROJECT_SOURCE_DIR})
 
